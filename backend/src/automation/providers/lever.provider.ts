@@ -9,7 +9,7 @@ export class LeverProvider extends BaseProvider {
   platformName = 'Lever';
 
   async searchJobs(keywords: string[], location: string, limit: number): Promise<JobData[]> {
-    // Lever is an ATS; jobs are found externally
+    
     return [];
   }
 
@@ -25,27 +25,27 @@ export class LeverProvider extends BaseProvider {
       await logToDb('info', `Lever: Navigating to ${job.url}`);
       await page.goto(job.url, { waitUntil: 'domcontentloaded' });
 
-      // Handle cookie accept
+      
       await this.handlePopups(page, ['#onetrust-accept-btn-handler', '.accept-cookies', 'button:has-text("Accept")']);
 
-      // Click "Apply to Position" button if it is a detail page first
+      
       const applyBtn = page.locator('a:has-text("Apply for this job"), a:has-text("Apply to Position")').first();
       if (await applyBtn.count() > 0) {
         await applyBtn.click();
         await page.waitForTimeout(2000);
       }
 
-      // 1. Upload Resume (this autofills some Lever fields, but we will double-fill to be safe)
+      
       await logToDb('info', 'Lever: Uploading resume file', { resumePath });
       const resumeInput = page.locator('input[type="file"][id="resume-upload-input"]').first();
       if (await resumeInput.count() > 0 && fs.existsSync(resumePath)) {
         await resumeInput.setInputFiles(resumePath);
-        await page.waitForTimeout(4000); // Wait for Lever parse/upload
+        await page.waitForTimeout(4000); 
       } else {
         await logToDb('warn', 'Lever: Resume input field not found');
       }
 
-      // 2. Fill basic details
+      
       await logToDb('info', 'Lever: Filling basic details');
       const mappings = [
         { selector: 'input[name="name"]', value: profile.name || '' },
@@ -61,20 +61,20 @@ export class LeverProvider extends BaseProvider {
         try {
           const locator = page.locator(map.selector);
           if (await locator.count() > 0 && map.value) {
-            // Check if it's already filled by the parser
+            
             const currentVal = await locator.inputValue();
             if (!currentVal) {
               await this.typeLikeHuman(page, map.selector, map.value);
             }
           }
         } catch (e) {
-          // ignore
+          
         }
       }
 
-      // 3. Handle custom fields / screening questions
+      
       await logToDb('info', 'Lever: Checking custom fields');
-      // Lever custom questions are often grouped inside cards/containers with label text
+      
       const applicationQuestions = page.locator('.application-question');
       const questionCount = await applicationQuestions.count();
 
@@ -86,11 +86,11 @@ export class LeverProvider extends BaseProvider {
         const questionText = await labelLocator.innerText();
         const textLower = questionText.toLowerCase();
 
-        // Check if there is an input or textarea
+        
         const input = questionContainer.locator('input[type="text"], textarea, select');
         if (await input.count() === 0) continue;
 
-        // Skip fields that might be standard but placed differently
+        
         if (
           textLower.includes('name') || textLower.includes('email') || 
           textLower.includes('phone') || textLower.includes('resume')
@@ -98,7 +98,7 @@ export class LeverProvider extends BaseProvider {
           continue;
         }
 
-        // Fill custom field
+        
         let valueToFill = '';
         if (textLower.includes('linkedin')) {
           valueToFill = profile.linkedin_url || '';
@@ -120,7 +120,7 @@ export class LeverProvider extends BaseProvider {
             await input.first().fill(valueToFill);
           }
         } else {
-          // AI dynamic answering
+          
           try {
             await logToDb('info', `Lever: Dynamic question found: "${questionText.trim()}"`);
             const answer = await aiService.answerScreeningQuestion(questionText, profile, job.description || '');
@@ -138,7 +138,7 @@ export class LeverProvider extends BaseProvider {
         }
       }
 
-      // 4. Screenshots & Submission
+      
       const screenshotDir = path.resolve('./data/screenshots');
       if (!fs.existsSync(screenshotDir)) {
         fs.mkdirSync(screenshotDir, { recursive: true });
@@ -150,7 +150,7 @@ export class LeverProvider extends BaseProvider {
       if (autoSubmit) {
         await logToDb('info', 'Lever: Submitting application');
         await submitBtn.click();
-        await page.waitForTimeout(5000); // Wait for confirmation page
+        await page.waitForTimeout(5000); 
         await page.screenshot({ path: screenshotPath });
         return { success: true, status: 'applied', screenshotPath };
       } else {

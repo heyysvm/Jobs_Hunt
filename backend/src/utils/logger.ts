@@ -21,19 +21,19 @@ export const logger = winston.createLogger({
   ]
 });
 
-// Helper to save structured logs to the SQLite DB
+
 export async function logToDb(level: 'info' | 'warn' | 'error', message: string, meta?: any) {
   logger.log(level, message, meta);
   try {
-    // If the db service is initialized and has the logs table
+    
     await db.run(
       `INSERT INTO logs (level, message, metadata, timestamp) VALUES (?, ?, ?, ?)`,
       [level, message, meta ? JSON.stringify(meta) : null, new Date().toISOString()]
     );
-    // Notify log streams if any
+    
     notifyLogListeners({ level, message, meta, timestamp: new Date().toISOString() });
   } catch (err) {
-    // Fail silently to avoid infinite loops or crashes during DB setup
+    
   }
 }
 
@@ -53,7 +53,7 @@ function notifyLogListeners(log: any) {
     try {
       listener(log);
     } catch (e) {
-      // Ignored
+      
     }
   }
 }

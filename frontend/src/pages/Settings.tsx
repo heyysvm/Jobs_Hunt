@@ -61,7 +61,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8">
       <form onSubmit={handleSave} className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden text-left">
-        {/* Header */}
+        {}
         <div className="p-6 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
           <div>
             <h3 className="font-extrabold text-lg text-zinc-950 dark:text-white tracking-tight">Automation Controls & Thresholds</h3>
@@ -85,9 +85,9 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* Form Fields */}
+          {}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Auto Submit */}
+            {}
             <div className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-xl">
               <div>
                 <label className="block text-sm font-semibold text-zinc-800 dark:text-zinc-200">Auto Submit Applications</label>
@@ -102,7 +102,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            {/* Max applications per day */}
+            {}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Max Applications Per Day</label>
               <input
@@ -117,7 +117,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            {/* Minimum Match Score */}
+            {}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
                 Minimum Match Score: <span className="font-bold text-zinc-900 dark:text-zinc-100">{settings.minimum_match_score}%</span>
@@ -133,7 +133,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            {/* Preferred Locations */}
+            {}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Preferred Locations</label>
               <input
@@ -146,7 +146,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            {/* Preferred roles */}
+            {}
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
                 Preferred Roles / Job Keywords (comma-separated)
@@ -161,7 +161,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            {/* Blacklisted companies */}
+            {}
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
                 Blacklisted Companies (comma-separated - skips matches instantly)

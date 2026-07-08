@@ -2,27 +2,41 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import { apiRouter } from './routes/api';
 import { db } from './database/db';
 import { logger, logToDb } from './utils/logger';
 
-// Load env variables
+
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 export const app = express();
 
 app.use(cors());
-// Allow large payloads for base64 resume uploads
+
 app.use(express.json({ limit: '10mb' }));
 
-// Mount API router
+
 app.use('/api', apiRouter);
 
-// Serve screenshots and generated resumes statically so they can be viewed/downloaded
+
 app.use('/data/screenshots', express.static(path.resolve('./data/screenshots')));
 app.use('/data/resumes', express.static(path.resolve('./data/resumes')));
 
-// Initialize dependencies
+// Serve frontend static assets in production
+const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(frontendDistPath)) {
+  app.use(express.static(frontendDistPath));
+  // SPA fallback routing (must be placed after other routes like /api)
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/data/')) {
+      return next();
+    }
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+}
+
+
 export async function initApp() {
   const dbPath = process.env.DATABASE_PATH || './data/applypilot.sqlite';
   await db.init(dbPath);

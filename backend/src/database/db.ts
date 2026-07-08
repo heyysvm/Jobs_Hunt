@@ -35,14 +35,14 @@ export const db = {
   async init(dbPath: string): Promise<DatabaseSync> {
     if (databaseInstance) return databaseInstance;
 
-    // Resolve absolute path and ensure directories exist
+    
     const resolvedPath = path.resolve(dbPath);
     const dir = path.dirname(resolvedPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
 
-    // Open connection natively
+    
     databaseInstance = new DatabaseSync(resolvedPath);
 
     this.runMigrations();
@@ -50,7 +50,7 @@ export const db = {
   },
 
   runMigrations(): void {
-    // 1. Logs Table
+    
     this.instance.exec(`
       CREATE TABLE IF NOT EXISTS logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,7 +61,7 @@ export const db = {
       )
     `);
 
-    // 2. Profile Table (Single row store)
+    
     this.instance.exec(`
       CREATE TABLE IF NOT EXISTS profile (
         id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -86,7 +86,7 @@ export const db = {
       )
     `);
 
-    // 3. Settings Table (Key-Value)
+    
     this.instance.exec(`
       CREATE TABLE IF NOT EXISTS settings (
         key TEXT PRIMARY KEY,
@@ -94,7 +94,7 @@ export const db = {
       )
     `);
 
-    // Pre-populate settings if empty
+    
     const settingsCount = this.instance.prepare(`SELECT COUNT(*) as count FROM settings`).get() as any;
     if (settingsCount.count === 0) {
       const defaults = [
@@ -113,13 +113,13 @@ export const db = {
       }
     }
 
-    // Ensure at least one profile row exists
+    
     const profileCount = this.instance.prepare(`SELECT COUNT(*) as count FROM profile`).get() as any;
     if (profileCount.count === 0) {
       this.instance.prepare(`INSERT INTO profile (id) VALUES (1)`).run();
     }
 
-    // 4. Jobs Table
+    
     this.instance.exec(`
       CREATE TABLE IF NOT EXISTS jobs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -139,7 +139,7 @@ export const db = {
       )
     `);
 
-    // 5. Applications Table
+    
     this.instance.exec(`
       CREATE TABLE IF NOT EXISTS applications (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

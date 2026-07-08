@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  applypilot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: applypilot
+    ports:
+      - "3000:3000"
+    volumes:
+      # Persists SQLite database, screenshots, resumes, and browser profile cookies/state
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - BROWSER_MODE=headless
+      - DATABASE_PATH=/app/data/applypilot.sqlite
+      - BROWSER_STORAGE_DIR=/app/data/browser_profile
+    restart: unless-stopped

@@ -12,7 +12,7 @@ export default function HistoryPage() {
     api.getApplications().then(setApplications).catch(console.error);
   }, []);
 
-  // Filter application listings
+  
   const filteredApps = applications.filter((app) => {
     const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
     const matchesSearch =
@@ -54,10 +54,10 @@ export default function HistoryPage() {
 
   return (
     <div className="flex gap-6 h-[calc(100vh-12rem)] relative overflow-hidden transition-all duration-300">
-      {/* Table Section */}
+      {}
       <div className={`flex flex-col h-full bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden transition-all duration-300 ${selectedApp ? 'w-2/3' : 'w-full'}`}>
         
-        {/* Toolbar */}
+        {}
         <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-zinc-50/50 dark:bg-zinc-900/30">
           <input
             type="text"
@@ -84,7 +84,7 @@ export default function HistoryPage() {
           </div>
         </div>
 
-        {/* Scrollable Table */}
+        {}
         <div className="flex-1 overflow-auto custom-scrollbar text-left">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-zinc-50 dark:bg-zinc-900/80 backdrop-blur-sm text-zinc-500 dark:text-zinc-400 font-semibold border-b border-zinc-200 dark:border-zinc-800">
@@ -134,10 +134,10 @@ export default function HistoryPage() {
         </div>
       </div>
 
-      {/* Details Side Panel */}
+      {}
       {selectedApp && (
         <div className="w-1/3 h-full bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-lg flex flex-col overflow-hidden transition-all duration-300 animate-in slide-in-from-right">
-          {/* Header */}
+          {}
           <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-start justify-between bg-zinc-50/50 dark:bg-zinc-900/30">
             <div>
               <h3 className="font-extrabold text-lg text-zinc-950 dark:text-white tracking-tight">{selectedApp.role}</h3>
@@ -151,9 +151,9 @@ export default function HistoryPage() {
             </button>
           </div>
 
-          {/* Details Content */}
+          {}
           <div className="flex-1 p-6 space-y-6 overflow-y-auto custom-scrollbar text-left">
-            {/* Meta info */}
+            {}
             <div className="grid grid-cols-2 gap-4 text-xs font-medium text-zinc-500">
               <div className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 shrink-0 text-zinc-450" />
@@ -165,7 +165,7 @@ export default function HistoryPage() {
               </div>
             </div>
 
-            {/* Score detail */}
+            {}
             <div className="bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-xl p-4 flex items-center justify-between">
               <div>
                 <span className="text-xs text-zinc-500">Match score compatibility</span>
@@ -176,7 +176,7 @@ export default function HistoryPage() {
               </div>
             </div>
 
-            {/* Tailored Cover Letter */}
+            {}
             <div>
               <h5 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">Tailored Cover Letter</h5>
               <div className="bg-zinc-950 text-zinc-200 font-mono text-xs p-4 rounded-xl max-h-56 overflow-y-auto whitespace-pre-wrap leading-relaxed select-all">
@@ -184,7 +184,7 @@ export default function HistoryPage() {
               </div>
             </div>
 
-            {/* Submission screenshot */}
+            {}
             {selectedApp.screenshot_path ? (
               <div>
                 <h5 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2 flex items-center gap-1.5">
@@ -209,7 +209,7 @@ export default function HistoryPage() {
             )}
           </div>
 
-          {/* Footer Actions */}
+          {}
           <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30 flex gap-2">
             <a
               href={selectedApp.job_url}
@@ -227,7 +227,7 @@ export default function HistoryPage() {
   );
 }
 
-// Helper to get basename in React
+
 const path = {
   basename: (str: string) => {
     const parts = str.split(/[\\/]/);

@@ -9,7 +9,7 @@ export default function Analytics() {
     api.getApplications().then(setApplications).catch(console.error);
   }, []);
 
-  // 1. Calculations: Applications by Platform (Bar Chart)
+  
   const platformCounts: Record<string, number> = {};
   applications.forEach(app => {
     platformCounts[app.platform] = (platformCounts[app.platform] || 0) + 1;
@@ -45,7 +45,7 @@ export default function Analytics() {
     grid: { left: '10%', right: '10%', bottom: '15%', top: '20%' }
   };
 
-  // 2. Calculations: Match Score over Time (Line Chart)
+  
   const sortedApps = [...applications].sort((a, b) => new Date(a.date_applied).getTime() - new Date(b.date_applied).getTime());
   const dates = sortedApps.map(a => new Date(a.date_applied).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
   const scores = sortedApps.map(a => a.match_score);
@@ -89,7 +89,7 @@ export default function Analytics() {
     grid: { left: '10%', right: '10%', bottom: '15%', top: '20%' }
   };
 
-  // 3. Calculations: Application Status Ratio (Donut Chart)
+  
   const appliedCount = applications.filter(a => a.status === 'applied').length;
   const failedCount = applications.filter(a => a.status === 'failed').length;
   const skippedCount = applications.filter(a => a.status === 'skipped').length;
@@ -126,7 +126,7 @@ export default function Analytics() {
 
   return (
     <div className="space-y-8">
-      {/* Description */}
+      {}
       <div className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
         <h3 className="font-extrabold text-lg text-zinc-950 dark:text-white tracking-tight mb-1">Performance Analytics</h3>
         <p className="text-zinc-500 dark:text-zinc-400 text-sm">
@@ -134,7 +134,7 @@ export default function Analytics() {
         </p>
       </div>
 
-      {/* Grid containing ECharts */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
           <ReactECharts option={barChartOption} style={{ height: '350px' }} />

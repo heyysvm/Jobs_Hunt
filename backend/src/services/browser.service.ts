@@ -9,13 +9,13 @@ export class BrowserService {
   private userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
   constructor() {
-    // Save storage state file in data directory
+    
     this.storageStatePath = path.resolve('./data/browser_state.json');
   }
 
-  /**
-   * Initializes and returns a BrowserContext.
-   */
+  
+
+
   async getContext(): Promise<BrowserContext> {
     if (this.context) return this.context;
 
@@ -32,20 +32,20 @@ export class BrowserService {
       storageStatePath: this.storageStatePath
     });
 
-    // Launch a persistent context to store sessions, cookies, and localStorage
+    
     this.context = await chromium.launchPersistentContext(profileDir, {
       headless: mode,
       viewport: { width: 1280, height: 800 },
       userAgent: this.userAgent,
       args: [
-        '--disable-blink-features=AutomationControlled', // Evade bot detection
+        '--disable-blink-features=AutomationControlled', 
         '--no-sandbox',
         '--disable-dev-shm-usage'
       ],
-      slowMo: 50 // Adds slight delay to every action to look human
+      slowMo: 50 
     });
 
-    // If storage state exists, apply it (sometimes useful for overriding/refreshing)
+    
     if (fs.existsSync(this.storageStatePath)) {
       try {
         const state = JSON.parse(fs.readFileSync(this.storageStatePath, 'utf-8'));
@@ -55,19 +55,19 @@ export class BrowserService {
       }
     }
 
-    // Set default timeout
+    
     this.context.setDefaultTimeout(30000);
     return this.context;
   }
 
-  /**
-   * Helper to create a new page with standard configurations.
-   */
+  
+
+
   async createPage(): Promise<Page> {
     const context = await this.getContext();
     const page = await context.newPage();
     
-    // Add extra evasions
+    
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
     });
@@ -75,9 +75,9 @@ export class BrowserService {
     return page;
   }
 
-  /**
-   * Saves the browser state (cookies and local storage) to a JSON file.
-   */
+  
+
+
   async saveState(): Promise<void> {
     if (!this.context) return;
     try {
@@ -93,9 +93,9 @@ export class BrowserService {
     }
   }
 
-  /**
-   * Closes the active browser context.
-   */
+  
+
+
   async close(): Promise<void> {
     if (this.context) {
       await this.saveState();

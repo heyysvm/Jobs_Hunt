@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
-// Load env variables BEFORE any other imports to prevent static import ordering issues
+
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 import { app, initApp } from './app';

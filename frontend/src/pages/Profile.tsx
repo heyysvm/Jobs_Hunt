@@ -90,7 +90,7 @@ export default function Profile() {
 
   return (
     <div className="space-y-8">
-      {/* Resume Uploader Container */}
+      {}
       <div className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
         <h3 className="font-extrabold text-lg text-zinc-950 dark:text-white tracking-tight mb-2">Master Resume</h3>
         <p className="text-zinc-500 dark:text-zinc-400 text-sm mb-6">
@@ -124,7 +124,7 @@ export default function Profile() {
         </div>
       </div>
 
-      {/* Main Profile Form */}
+      {}
       <form onSubmit={handleSave} className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
         <div className="p-6 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
           <div>
@@ -149,7 +149,7 @@ export default function Profile() {
             </div>
           )}
 
-          {/* Contact Details Section */}
+          {}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-4">Contact Info</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -219,7 +219,7 @@ export default function Profile() {
 
           <hr className="border-zinc-100 dark:border-zinc-800" />
 
-          {/* Social Links */}
+          {}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-4">Professional Profiles & Links</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -263,7 +263,7 @@ export default function Profile() {
 
           <hr className="border-zinc-100 dark:border-zinc-800" />
 
-          {/* Job Target Details */}
+          {}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-4">Job Preferences & Settings</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -345,7 +345,7 @@ export default function Profile() {
 
           <hr className="border-zinc-100 dark:border-zinc-800" />
 
-          {/* Experience and Skills Text */}
+          {}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-4">Skills & Summary Details</h4>
             <div className="space-y-6">

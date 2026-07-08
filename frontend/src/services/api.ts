@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// Calls are proxied via Vite config to http://localhost:3000
+
 const API_BASE = '/api';
 
 export interface ProfileData {

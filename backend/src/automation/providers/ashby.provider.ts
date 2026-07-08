@@ -9,7 +9,7 @@ export class AshbyProvider extends BaseProvider {
   platformName = 'Ashby';
 
   async searchJobs(keywords: string[], location: string, limit: number): Promise<JobData[]> {
-    // Ashby is an ATS; jobs are found externally
+    
     return [];
   }
 
@@ -25,10 +25,10 @@ export class AshbyProvider extends BaseProvider {
       await logToDb('info', `Ashby: Navigating to ${job.url}`);
       await page.goto(job.url, { waitUntil: 'domcontentloaded' });
 
-      // Dismiss cookie consent banners
+      
       await this.handlePopups(page, ['#onetrust-accept-btn-handler', '.accept-cookies', 'button:has-text("Accept")']);
 
-      // 1. Basic Details
+      
       await logToDb('info', 'Ashby: Filling basic details');
       
       const basicMappings = [
@@ -44,17 +44,17 @@ export class AshbyProvider extends BaseProvider {
         }
       }
 
-      // 2. Upload Resume
+      
       await logToDb('info', 'Ashby: Uploading resume file', { resumePath });
       const resumeInput = page.locator('input[type="file"][name*="resume"], input[type="file"][id*="resume"], input[type="file"]').first();
       if (await resumeInput.count() > 0 && fs.existsSync(resumePath)) {
         await resumeInput.setInputFiles(resumePath);
-        await page.waitForTimeout(2000); // Wait for upload
+        await page.waitForTimeout(2000); 
       } else {
         await logToDb('warn', 'Ashby: Resume input field not found');
       }
 
-      // 3. Social Links
+      
       const linkMappings = [
         { selector: 'input[name*="linkedin"], input[id*="linkedin"]', value: profile.linkedin_url || '' },
         { selector: 'input[name*="github"], input[id*="github"]', value: profile.github_url || '' },
@@ -67,9 +67,9 @@ export class AshbyProvider extends BaseProvider {
         }
       }
 
-      // 4. Custom Screening Questions
+      
       await logToDb('info', 'Ashby: Filling custom questions');
-      // Look for form rows or fields containing inputs/textareas
+      
       const formFields = page.locator('div[class*="field"], div[class*="question"]');
       const count = await formFields.count();
 
@@ -84,7 +84,7 @@ export class AshbyProvider extends BaseProvider {
         const input = field.locator('input[type="text"], textarea, select');
         if (await input.count() === 0) continue;
 
-        // Skip basic details
+        
         if (
           textLower.includes('first name') || textLower.includes('last name') ||
           textLower.includes('email') || textLower.includes('phone') ||
@@ -95,7 +95,7 @@ export class AshbyProvider extends BaseProvider {
           continue;
         }
 
-        // Fill custom screening question
+        
         try {
           await logToDb('info', `Ashby: Dynamic question found: "${questionText.trim()}"`);
           const answer = await aiService.answerScreeningQuestion(questionText, profile, job.description || '');
@@ -112,7 +112,7 @@ export class AshbyProvider extends BaseProvider {
         }
       }
 
-      // 5. Submit Application
+      
       const screenshotDir = path.resolve('./data/screenshots');
       if (!fs.existsSync(screenshotDir)) {
         fs.mkdirSync(screenshotDir, { recursive: true });
@@ -124,7 +124,7 @@ export class AshbyProvider extends BaseProvider {
       if (autoSubmit) {
         await logToDb('info', 'Ashby: Submitting application');
         await submitBtn.click();
-        await page.waitForTimeout(5000); // Wait for confirmation
+        await page.waitForTimeout(5000); 
         await page.screenshot({ path: screenshotPath });
         return { success: true, status: 'applied', screenshotPath };
       } else {

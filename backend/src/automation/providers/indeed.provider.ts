@@ -25,10 +25,10 @@ export class IndeedProvider extends BaseProvider {
         await page.goto(searchUrl, { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(3000);
 
-        // Accept cookies/consent if present
+        
         await this.handlePopups(page, ['#onetrust-accept-btn-handler', 'button.gnav-CookieConsent-accept']);
 
-        // Collect job cards
+        
         const cardSelectors = [
           '.job_seen_beacon',
           'td.resultContent',
@@ -53,9 +53,9 @@ export class IndeedProvider extends BaseProvider {
           try {
             const card = cards.nth(i);
             
-            // Extract job key (jk)
+            
             let jobKey = '';
-            // Often Indeed has jk on the parent a tag, or search result containers
+            
             const linkLoc = card.locator('a[data-jk], a[href*="/rc/clk"], a[href*="/pagead/clk"]').first();
             if (await linkLoc.count() > 0) {
               const jk = await linkLoc.getAttribute('data-jk');
@@ -74,21 +74,21 @@ export class IndeedProvider extends BaseProvider {
 
             const jobUrl = `https://www.indeed.com/viewjob?jk=${jobKey}`;
 
-            // Extract Title
+            
             let title = '';
             const titleLoc = card.locator('h2.jobTitle span, a.jcs-JobTitle span').first();
             if (await titleLoc.count() > 0) {
               title = (await titleLoc.innerText()).trim();
             }
 
-            // Extract Company
+            
             let company = '';
             const companyLoc = card.locator('[data-testid="company-name"], .companyName').first();
             if (await companyLoc.count() > 0) {
               company = (await companyLoc.innerText()).trim();
             }
 
-            // Extract Location
+            
             let jobLocation = '';
             const locLoc = card.locator('[data-testid="text-location"], .companyLocation').first();
             if (await locLoc.count() > 0) {
@@ -108,19 +108,19 @@ export class IndeedProvider extends BaseProvider {
               }
             }
           } catch (err) {
-            // Skip cards that fail parsing
+            
           }
         }
       }
 
-      // Fill in descriptions and apply-urls for collected jobs
+      
       await logToDb('info', `Indeed: Fetching job descriptions for ${jobs.length} collected jobs`);
       for (const job of jobs) {
         try {
           await page.goto(job.url, { waitUntil: 'domcontentloaded' });
           await page.waitForTimeout(2000);
 
-          // Scrape description with robust fallbacks
+          
           const descSelectors = [
             '#jobDescriptionText',
             '.jobsearch-JobComponent-description',
@@ -142,23 +142,23 @@ export class IndeedProvider extends BaseProvider {
                 }
               }
             } catch (e) {
-              // ignore selector error
+              
             }
           }
           job.description = descText;
 
-          // Check for external apply link
+          
           const applyBtn = page.locator('#applyButtonLinkContainer a, a:has-text("Apply on company site")').first();
           if (await applyBtn.count() > 0) {
             const href = await applyBtn.getAttribute('href');
             if (href) {
-              // Indeed redirect links are nested. Navigate to it to resolve final destination
+              
               try {
                 await page.goto(href, { waitUntil: 'domcontentloaded' });
                 await page.waitForTimeout(3000);
-                job.url = page.url(); // Resolve final destination (e.g. greenhouse / lever)
+                job.url = page.url(); 
               } catch (e) {
-                // Ignore redirection failure and keep original link
+                
               }
             }
           }
@@ -184,9 +184,9 @@ export class IndeedProvider extends BaseProvider {
     coverLetter?: string,
     autoSubmit?: boolean
   ): Promise<ApplicationResult> {
-    // If external redirect URLs pointing to Greenhouse/Lever/Ashby were resolved,
-    // this shouldn't be executed directly; instead, the orchestrator redirects to the correct ATS provider.
-    // Indeed-native Apply (Indeed Apply) can be automated using simple page objects.
+    
+    
+    
     try {
       await logToDb('info', `Indeed Apply: Navigating to ${job.url}`);
       await page.goto(job.url, { waitUntil: 'domcontentloaded' });
@@ -200,7 +200,7 @@ export class IndeedProvider extends BaseProvider {
       await applyBtn.click();
       await page.waitForTimeout(3000);
 
-      // Handle multi-step indeed apply modal
+      
       let step = 0;
       const maxSteps = 10;
       
@@ -215,7 +215,7 @@ export class IndeedProvider extends BaseProvider {
         const nextBtn = page.locator('button:has-text("Continue"), button:has-text("Next")').first();
         const submitBtn = page.locator('button:has-text("Submit"), button:has-text("Submit application")').first();
 
-        // 1. Upload Resume
+        
         const fileInput = page.locator('input[type="file"]').first();
         if (await fileInput.count() > 0 && fs.existsSync(resumePath)) {
           const sectionText = await page.locator('body').innerText().catch(() => '');
@@ -225,14 +225,14 @@ export class IndeedProvider extends BaseProvider {
           }
         }
 
-        // 2. Answer text fields or select boxes
+        
         const textInputs = page.locator('input[type="text"], textarea, select');
         const inputCount = await textInputs.count();
         for (let j = 0; j < inputCount; j++) {
           const input = textInputs.nth(j);
           const val = await input.inputValue();
           if (!val) {
-            // Find parent label
+            
             const label = await input.evaluate(el => {
               const labelEl = (el as any).closest('div')?.querySelector('label');
               return labelEl ? (labelEl as any).innerText : '';
@@ -249,7 +249,7 @@ export class IndeedProvider extends BaseProvider {
           }
         }
 
-        // 3. Handle buttons
+        
         if (await submitBtn.count() > 0) {
           const screenshotPath = path.join(screenshotDir, `indeed_${job.company}_${Date.now()}.png`);
           if (autoSubmit) {

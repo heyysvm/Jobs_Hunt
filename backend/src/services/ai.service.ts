@@ -11,10 +11,10 @@ export class AiService {
   }
 
   private initClients() {
-    // 1. Initialize Gemini
+    
     const geminiKey = process.env.GEMINI_API_KEY;
     if (geminiKey) {
-      // @google/generative-ai uses GoogleGenerativeAI constructor
+      
       try {
         this.gemini = new GoogleGenerativeAI(geminiKey);
         logToDb('info', 'AI Service: Gemini client initialized successfully');
@@ -23,7 +23,7 @@ export class AiService {
       }
     }
 
-    // 2. Initialize OpenAI
+    
     const openaiKey = process.env.OPENAI_API_KEY;
     if (openaiKey) {
       try {
@@ -39,18 +39,18 @@ export class AiService {
     }
   }
 
-  /**
-   * Helper to execute a chat completion prompt.
-   */
+  
+
+
   private async askAi(prompt: string, jsonMode = false): Promise<string> {
-    // Re-verify client initialization in case keys were added in UI
+    
     if (!this.gemini && !this.openai) {
       this.initClients();
     }
 
     if (this.gemini) {
       try {
-        // Use gemini-1.5-flash by default for fast, cost-effective responses
+        
         const model = this.gemini.getGenerativeModel({
           model: 'gemini-1.5-flash',
           generationConfig: jsonMode ? { responseMimeType: 'application/json' } : undefined
@@ -79,9 +79,9 @@ export class AiService {
     throw new Error('AI Service: No active AI provider client configured.');
   }
 
-  /**
-   * Scores compatibility between user profile and job description.
-   */
+  
+
+
   async scoreJob(jobDesc: string, profile: any): Promise<{
     score: number;
     explanation: string;
@@ -119,9 +119,9 @@ Respond strictly in JSON format.
     }
   }
 
-  /**
-   * Rewrites experience / skills to align with the job description and generates a clean HTML resume print template.
-   */
+  
+
+
   async generateTailoredResume(jobDesc: string, profile: any): Promise<{
     tailoredProfileJson: any;
     resumeHtml: string;
@@ -155,7 +155,7 @@ Respond strictly in JSON format.
       };
     } catch (err) {
       logToDb('error', 'AI Service: Resume tailoring failed', { error: String(err) });
-      // Fallback HTML if API fails
+      
       return {
         tailoredProfileJson: profile,
         resumeHtml: `
@@ -190,9 +190,9 @@ Respond strictly in JSON format.
     }
   }
 
-  /**
-   * Generates a personalized cover letter.
-   */
+  
+
+
   async generateCoverLetter(jobDesc: string, profile: any, companyName: string): Promise<string> {
     const prompt = `
 You are a professional cover letter writer. Write a tailored, natural, and compelling cover letter.
@@ -217,9 +217,9 @@ Respond with ONLY the text of the cover letter (no introduction, placeholder ind
     }
   }
 
-  /**
-   * Dynamically answers custom screening questions on job application forms.
-   */
+  
+
+
   async answerScreeningQuestion(question: string, profile: any, jobDesc: string): Promise<string> {
     const prompt = `
 You are an applicant filling out a job application. Provide a concise, truthful, and professional answer to the following screening question.
@@ -242,7 +242,7 @@ Respond with ONLY the exact text of the answer. Do not wrap in quotes or add com
       return response.trim();
     } catch (err) {
       logToDb('error', `AI Service: Failed to answer question: ${question}`, { error: String(err) });
-      return 'Yes'; // standard safe fallback
+      return 'Yes'; 
     }
   }
 }

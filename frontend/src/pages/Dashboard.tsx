@@ -23,7 +23,7 @@ export default function Dashboard() {
     fetchStats();
     checkRunnerStatus();
 
-    // Fetch past DB logs for initial terminal view
+    
     api.getLogs().then(data => {
       const formatted = data.map(item => ({
         level: item.level,
@@ -31,17 +31,17 @@ export default function Dashboard() {
         timestamp: item.timestamp,
         meta: item.metadata ? JSON.parse(item.metadata) : undefined
       }));
-      setLogs(formatted.reverse()); // Show chronological order
+      setLogs(formatted.reverse()); 
     }).catch(() => {});
 
-    // Set up SSE listener for live logging
+    
     const sse = new EventSource('/api/automation/logs/stream');
     eventSourceRef.current = sse;
 
     sse.onmessage = (event) => {
       const newLog = JSON.parse(event.data);
       setLogs(prev => [...prev, newLog]);
-      // If we see execution complete, refresh stats
+      
       if (newLog.message.includes('completed') || newLog.message.includes('crashed') || newLog.message.includes('Stopped')) {
         fetchStats();
         checkRunnerStatus();
@@ -54,11 +54,11 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    // Auto-scroll terminal
+    
     terminalEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [logs]);
 
-  // Poll runner status occasionally in case it completes
+  
   useEffect(() => {
     const timer = setInterval(() => {
       checkRunnerStatus();
@@ -80,7 +80,7 @@ export default function Dashboard() {
 
   const startAutomation = async () => {
     try {
-      setLogs([]); // Clear logs for new run
+      setLogs([]); 
       await api.startAutomation();
       setIsRunning(true);
     } catch (e) {
@@ -108,7 +108,7 @@ export default function Dashboard() {
     }
   };
 
-  // Compute KPI Statistics
+  
   const totalFound = jobs.length;
   const appliedList = applications.filter(a => a.status === 'applied');
   const totalApplied = appliedList.length;
@@ -134,7 +134,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      {/* Run Controller Panel */}
+      {}
       <div className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-sm">
         <div className="flex items-center gap-4">
           <div className={`p-4 rounded-full ${isRunning ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 animate-pulse' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}`}>
@@ -182,7 +182,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* KPI Stats Grid */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         <div className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 flex items-center justify-between shadow-sm">
           <div>
@@ -238,7 +238,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Logs Terminal */}
+      {}
       <div className="bg-white dark:bg-[#0c0c0f] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50 dark:bg-zinc-900/50">
           <div className="flex items-center gap-2 font-semibold">

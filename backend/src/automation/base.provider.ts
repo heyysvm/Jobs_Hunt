@@ -25,14 +25,14 @@ export interface ApplicationResult {
 export abstract class BaseProvider {
   abstract platformName: string;
 
-  /**
-   * Search jobs on the platform.
-   */
+  
+
+
   abstract searchJobs(keywords: string[], location: string, limit: number): Promise<JobData[]>;
 
-  /**
-   * Navigate and apply to a specific job.
-   */
+  
+
+
   abstract applyToJob(
     page: Page,
     job: JobData,
@@ -42,9 +42,9 @@ export abstract class BaseProvider {
     autoSubmit?: boolean
   ): Promise<ApplicationResult>;
 
-  /**
-   * Emulates typing into an input field like a human.
-   */
+  
+
+
   protected async typeLikeHuman(page: Page, selector: string, text: string): Promise<void> {
     await page.waitForSelector(selector, { state: 'visible' });
     const element = page.locator(selector);
@@ -53,14 +53,14 @@ export abstract class BaseProvider {
     await page.keyboard.press('Backspace');
     for (const char of text) {
       await page.keyboard.type(char);
-      // Wait for a random typing interval (between 50ms and 150ms)
+      
       await page.waitForTimeout(Math.floor(Math.random() * 100) + 50);
     }
   }
 
-  /**
-   * Scrolls the page down and up to simulate active reading.
-   */
+  
+
+
   protected async scrollSimulate(page: Page): Promise<void> {
     await page.evaluate(async () => {
       const scrollHeight = document.body.scrollHeight;
@@ -74,9 +74,9 @@ export abstract class BaseProvider {
     });
   }
 
-  /**
-   * Handle dynamic popups or cookie banners.
-   */
+  
+
+
   protected async handlePopups(page: Page, selectors: string[]): Promise<void> {
     for (const selector of selectors) {
       try {
@@ -87,14 +87,14 @@ export abstract class BaseProvider {
           await page.waitForTimeout(1000);
         }
       } catch (err) {
-        // Fail silently
+        
       }
     }
   }
 
-  /**
-   * Retry-wrapped execution of a block.
-   */
+  
+
+
   protected async retryOperation<T>(
     operation: () => Promise<T>,
     retries = 3,

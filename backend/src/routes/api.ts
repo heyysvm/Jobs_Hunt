@@ -8,7 +8,7 @@ import path from 'path';
 
 export const apiRouter = Router();
 
-// --- PROFILE ENDPOINTS ---
+
 apiRouter.get('/profile', async (req: Request, res: Response) => {
   try {
     const profile = await db.get(`SELECT * FROM profile WHERE id = 1`);
@@ -43,7 +43,7 @@ apiRouter.post('/profile', async (req: Request, res: Response) => {
   }
 });
 
-// JSON Base64 Master Resume Upload
+
 apiRouter.post('/profile/resume', async (req: Request, res: Response) => {
   try {
     const { filename, base64 } = req.body;
@@ -60,7 +60,7 @@ apiRouter.post('/profile/resume', async (req: Request, res: Response) => {
     const buffer = Buffer.from(base64, 'base64');
     fs.writeFileSync(filePath, buffer);
 
-    // Save path to profile
+    
     await db.run(`UPDATE profile SET resume_path = ? WHERE id = 1`, [filePath]);
     await logToDb('info', `Master resume uploaded and saved to: ${filePath}`);
 
@@ -70,7 +70,7 @@ apiRouter.post('/profile/resume', async (req: Request, res: Response) => {
   }
 });
 
-// --- SETTINGS ENDPOINTS ---
+
 apiRouter.get('/settings', async (req: Request, res: Response) => {
   try {
     const rows = await db.all(`SELECT key, value FROM settings`);
@@ -100,7 +100,7 @@ apiRouter.post('/settings', async (req: Request, res: Response) => {
   }
 });
 
-// --- JOBS ENDPOINTS ---
+
 apiRouter.get('/jobs', async (req: Request, res: Response) => {
   try {
     const rows = await db.all(`SELECT * FROM jobs ORDER BY date_discovered DESC`);
@@ -110,7 +110,7 @@ apiRouter.get('/jobs', async (req: Request, res: Response) => {
   }
 });
 
-// --- APPLICATIONS ENDPOINTS ---
+
 apiRouter.get('/applications', async (req: Request, res: Response) => {
   try {
     const rows = await db.all(`SELECT * FROM applications ORDER BY date_applied DESC`);
@@ -120,7 +120,7 @@ apiRouter.get('/applications', async (req: Request, res: Response) => {
   }
 });
 
-// --- REAL-TIME SSE LOGS STREAM ---
+
 apiRouter.get('/automation/logs/stream', (req: Request, res: Response) => {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
@@ -139,7 +139,7 @@ apiRouter.get('/automation/logs/stream', (req: Request, res: Response) => {
   });
 });
 
-// Fetch historical logs from DB
+
 apiRouter.get('/logs', async (req: Request, res: Response) => {
   try {
     const rows = await db.all(`SELECT * FROM logs ORDER BY timestamp DESC LIMIT 200`);
@@ -149,21 +149,21 @@ apiRouter.get('/logs', async (req: Request, res: Response) => {
   }
 });
 
-// --- RUNNER CONTROLS ---
+
 apiRouter.post('/automation/login-setup', async (req: Request, res: Response) => {
   try {
     const page = await browserService.createPage();
     await logToDb('info', 'Login Setup: Opening LinkedIn and Indeed in headed mode. Please sign in to your accounts, then close the browser window when done.');
     
-    // Navigate to LinkedIn Login page
+    
     await page.goto('https://www.linkedin.com/login');
     
-    // Open a second tab for Indeed
+    
     const context = page.context();
     const indeedPage = await context.newPage();
     await indeedPage.goto('https://www.indeed.com');
     
-    // Wait for the browser context to close (saves state automatically on close)
+    
     await new Promise<void>((resolve) => {
       context.on('close', () => {
         resolve();
@@ -185,7 +185,7 @@ apiRouter.post('/automation/start', async (req: Request, res: Response) => {
   if (automationService.isActive) {
     return res.status(400).json({ error: 'Automation is already running' });
   }
-  // Run async
+  
   automationService.run().catch(err => {
     logToDb('error', 'Automation run crashed asynchronously', { error: String(err) });
   });

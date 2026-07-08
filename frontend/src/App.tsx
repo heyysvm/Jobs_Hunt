@@ -9,7 +9,7 @@ import SettingsPage from './pages/Settings';
 function App() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'profile' | 'history' | 'analytics' | 'settings'>('dashboard');
   const [darkMode, setDarkMode] = useState(() => {
-    // Check local storage or document class
+    
     return document.documentElement.classList.contains('dark');
   });
 
@@ -31,10 +31,10 @@ function App() {
 
   return (
     <div className="flex h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-50 overflow-hidden font-sans">
-      {/* Sidebar */}
+      {}
       <aside className="w-64 bg-white dark:bg-[#0c0c0f] border-r border-zinc-200 dark:border-zinc-800 flex flex-col justify-between">
         <div>
-          {/* Logo / Header */}
+          {}
           <div className="p-6 flex items-center gap-3 border-b border-zinc-100 dark:border-zinc-800">
             <div className="bg-emerald-600 text-white p-2 rounded-xl">
               <PlaneTakeoff className="h-6 w-6" />
@@ -45,7 +45,7 @@ function App() {
             </div>
           </div>
 
-          {/* Navigation */}
+          {}
           <nav className="p-4 space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -68,7 +68,7 @@ function App() {
           </nav>
         </div>
 
-        {/* Footer info & theme toggle */}
+        {}
         <div className="p-6 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
           <div className="text-xs text-zinc-400 dark:text-zinc-500">
             Status: <span className="text-emerald-500 font-semibold">Online</span>
@@ -83,19 +83,19 @@ function App() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {}
       <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Header */}
+        {}
         <header className="h-16 border-b border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-[#0c0c0f]/50 backdrop-blur-md px-8 flex items-center justify-between">
           <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50 tracking-tight">
             {navItems.find(item => item.id === activeTab)?.label}
           </h2>
           <div className="flex items-center gap-4 text-xs font-mono text-zinc-500 bg-zinc-100 dark:bg-zinc-800 rounded px-2.5 py-1">
-            Local Server: http://localhost:3000
+            Local Server: http:
           </div>
         </header>
 
-        {/* Dynamic Page Rendering */}
+        {}
         <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
           <div className="max-w-[1400px] mx-auto">
             {activeTab === 'dashboard' && <Dashboard />}

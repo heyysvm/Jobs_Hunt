@@ -20,17 +20,17 @@ export class AutomationService {
     return this.isRunning;
   }
 
-  /**
-   * Helper to fetch configurations.
-   */
+  
+
+
   private async getSetting(key: string, defaultValue: string): Promise<string> {
     const row = await db.get(`SELECT value FROM settings WHERE key = ?`, [key]);
     return row ? row.value : defaultValue;
   }
 
-  /**
-   * Stop the active loop.
-   */
+  
+
+
   async stop(): Promise<void> {
     if (this.isRunning) {
       this.shouldStop = true;
@@ -38,9 +38,9 @@ export class AutomationService {
     }
   }
 
-  /**
-   * Main orchestrator loop.
-   */
+  
+
+
   async run(): Promise<void> {
     if (this.isRunning) {
       await logToDb('warn', 'Automation: Scraper loop is already running');
@@ -53,7 +53,7 @@ export class AutomationService {
     await logToDb('info', 'Automation: Starting job application automation run');
 
     try {
-      // 1. Load Settings
+      
       const autoSubmit = (await this.getSetting('auto_submit', 'false')) === 'true';
       const maxAppsPerDay = parseInt(await this.getSetting('max_applications_per_day', '10'), 10);
       const minMatchScore = parseInt(await this.getSetting('minimum_match_score', '70'), 10);
@@ -74,7 +74,7 @@ export class AutomationService {
         return;
       }
 
-      // 2. Fetch User Profile
+      
       const profile = await db.get(`SELECT * FROM profile WHERE id = 1`);
       if (!profile || !profile.name || !profile.email) {
         await logToDb('error', 'Automation: User profile is incomplete. Please fill out your profile details.');
@@ -82,7 +82,7 @@ export class AutomationService {
         return;
       }
 
-      // Check daily applications limit
+      
       const today = new Date().toISOString().split('T')[0];
       const appsTodayRow = await db.get(
         `SELECT COUNT(*) as count FROM applications WHERE date_applied LIKE ? AND status = 'applied'`,
@@ -96,12 +96,12 @@ export class AutomationService {
         return;
       }
 
-      // 3. Search & Discovery phase
+      
       let discoveredJobs: JobData[] = [];
       
       await logToDb('info', 'Automation: Starting discovery phase');
       
-      // LinkedIn search
+      
       try {
         const liJobs = await linkedinProvider.searchJobs(preferredRoles, preferredLocations, 15);
         discoveredJobs.push(...liJobs);
@@ -111,7 +111,7 @@ export class AutomationService {
 
       if (this.shouldStop) return;
 
-      // Indeed search
+      
       try {
         const indJobs = await indeedProvider.searchJobs(preferredRoles, preferredLocations, 15);
         discoveredJobs.push(...indJobs);
@@ -121,7 +121,7 @@ export class AutomationService {
 
       await logToDb('info', `Automation: Discovery phase completed. Discovered ${discoveredJobs.length} total jobs.`);
 
-      // 4. Filtering & Matching phase
+      
       let processedAppsCount = appsToday;
       
       for (const job of discoveredJobs) {
@@ -135,16 +135,16 @@ export class AutomationService {
           break;
         }
 
-        // Check if job company is blacklisted
+        
         if (blacklistedCompanies.includes(job.company.toLowerCase())) {
           await logToDb('info', `Automation: Skipping job at blacklisted company: ${job.company}`);
           continue;
         }
 
-        // Check if job exists in db to avoid duplicates
+        
         const exists = await db.get(`SELECT id, status FROM jobs WHERE job_key = ?`, [job.jobKey]);
         if (exists) {
-          // If we already processed it, skip
+          
           if (exists.status !== 'discovered') {
             continue;
           }
@@ -152,7 +152,7 @@ export class AutomationService {
 
         await logToDb('info', `Automation: Evaluating job "${job.title}" at "${job.company}"`);
 
-        // Get detailed score from AI
+        
         if (!job.description) {
           await logToDb('warn', `Automation: Missing description for ${job.title}, skipping AI scoring.`);
           continue;
@@ -166,7 +166,7 @@ export class AutomationService {
 
         await logToDb('info', `Automation: Job match score: ${job.matchScore}%`, { recommendation: job.recommendation });
 
-        // Save job to db
+        
         if (exists) {
           await db.run(
             `UPDATE jobs SET match_score = ?, match_explanation = ?, status = ?, missing_skills = ?, recommendation = ? WHERE job_key = ?`,
@@ -184,29 +184,29 @@ export class AutomationService {
           );
         }
 
-        // Skip low matches
+        
         if (job.matchScore < minMatchScore) {
           await logToDb('info', `Automation: Score ${job.matchScore}% is below minimum match score threshold (${minMatchScore}%). Skipping.`);
           continue;
         }
 
-        // 5. Tailor Documents & Apply Phase
+        
         await logToDb('info', `Automation: Processing application for ${job.title} at ${job.company}`);
         
         try {
-          // Generate tailored resume HTML & JSON
+          
           const tailored = await aiService.generateTailoredResume(job.description, profile);
           
-          // Compile Tailored Resume HTML to PDF
+          
           const resumePdfPath = await this.compileHtmlToPdf(tailored.resumeHtml, job.company);
 
-          // Generate cover letter text
+          
           const coverLetter = await aiService.generateCoverLetter(job.description, profile, job.company);
 
-          // Launch browser context
+          
           const page = await browserService.createPage();
 
-          // Select provider based on URL
+          
           let result: ApplicationResult;
           const urlLower = job.url.toLowerCase();
 
@@ -221,7 +221,7 @@ export class AutomationService {
           } else if (urlLower.includes('indeed.com') && job.platform === 'Indeed') {
             result = await indeedProvider.applyToJob(page, job, profile, resumePdfPath, coverLetter, autoSubmit);
           } else {
-            // Fallback try common selectors / Greenhouse detection on custom domains
+            
             const isGreenhouse = (await page.locator('#submit_app').count()) > 0;
             if (isGreenhouse) {
               result = await greenhouseProvider.applyToJob(page, job, profile, resumePdfPath, coverLetter, autoSubmit);
@@ -232,7 +232,7 @@ export class AutomationService {
 
           await page.close();
 
-          // Record application result
+          
           const jobRow = await db.get(`SELECT id FROM jobs WHERE job_key = ?`, [job.jobKey]);
           const dbJobId = jobRow ? jobRow.id : null;
 
@@ -258,7 +258,7 @@ export class AutomationService {
             await db.run(`UPDATE jobs SET status = 'failed' WHERE job_key = ?`, [job.jobKey]);
             await logToDb('error', `Automation: Application failed for ${job.title} at ${job.company}`, { error: result.error });
             
-            // Still log failure in history for review
+            
             await db.run(
               `INSERT INTO applications (job_id, company, role, platform, resume_used_path, cover_letter_text, date_applied, status, match_score, job_url, screenshot_path)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -274,7 +274,7 @@ export class AutomationService {
           await logToDb('error', `Automation: Process failed for job "${job.title}" at "${job.company}"`, { error: String(appErr) });
         }
 
-        // Delay between applications to look natural
+        
         await new Promise(r => setTimeout(r, 8000 + Math.random() * 5000));
       }
 
@@ -289,9 +289,9 @@ export class AutomationService {
     }
   }
 
-  /**
-   * Compiles HTML content into a PDF file using a headless Playwright page.
-   */
+  
+
+
   private async compileHtmlToPdf(html: string, company: string): Promise<string> {
     const context = await browserService.getContext();
     const page = await context.newPage();
